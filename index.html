@@ -1,0 +1,257 @@
+<!doctype html>
+<html lang="es-MX">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+  <title>Quedo · Muebles para quedarse</title>
+  <meta name="description" content="Quedo, mueblería ficticia en San Luis Potosí. 25 muebles de anillo, poste, arco y losa. Sitio de demostración." />
+  <meta name="theme-color" content="#2B1A10" />
+  <link rel="icon" href="/marca/isotipo.svg" type="image/svg+xml" />
+</head>
+<body>
+  <a class="solo-lector" href="#tienda">Saltar a la tienda</a>
+  <header class="menu">
+    <a class="marca" href="#inicio" data-logo aria-label="Quedo, inicio"></a>
+    <nav aria-label="Principal">
+      <a href="#piezas">Piezas</a>
+      <a href="#la-casa">La casa</a>
+      <a href="#armador">Arma tu cuarto</a>
+      <a href="#tienda">Tienda</a>
+      <a href="#carrito">Carrito<span class="cuenta" data-unidades hidden></span></a>
+    </nav>
+  </header>
+
+  <main>
+    <div id="pelicula">
+      <div class="pegado">
+        <canvas id="cine" role="img" aria-label="Recorrido en 3D por los muebles de Quedo"></canvas>
+        <div id="velo"></div>
+        <div id="portada-logo" data-logo-arma></div>
+        <div class="capa" id="rotulos"></div>
+        <div class="capa" id="puntos"></div>
+        <div class="ficha-casa" id="ficha-casa" hidden aria-live="polite"></div>
+      </div>
+
+      <section class="escena" data-escena="repisa" id="inicio" style="height:240vh" data-fondo="amb-repisa">
+        <div class="rotulo" data-de="repisa">
+          <h1>Muebles para quedarse</h1>
+        </div>
+        <div class="rotulo abajo" data-de="repisa">
+          <a class="boton claro" href="#armador">Arma tu cuarto</a>
+        </div>
+      </section>
+
+      <section class="escena" data-escena="pausa" style="height:320vh" data-fondo="pausa">
+        <div class="rotulo" data-de="pausa" data-desde="0.05">
+          <h2>Pausa</h2>
+          <p class="entrada">Se reconoce de perfil.</p>
+        </div>
+        <div class="rotulo abajo" data-de="pausa" data-desde="0.45">
+          <ul class="datos">
+            <li>Roble macizo</li>
+            <li>84 cm de alto</li>
+            <li>Funda de bouclé, lavado en frío</li>
+          </ul>
+        </div>
+      </section>
+
+      <section class="escena" data-escena="anillo" style="height:240vh" data-fondo="amb-detalle">
+        <div class="rotulo" data-de="anillo" data-desde="0.55" data-hasta="0.88">
+          <p class="entrada">Cada anillo es una puerta.</p>
+        </div>
+      </section>
+
+      <section class="escena" data-escena="sala" id="la-casa" style="height:230vh" data-fondo="amb-sala">
+        <div class="rotulo" data-de="sala" data-desde="0.08" data-hasta="0.65">
+          <h2>La sala</h2>
+          <p>Siesta, Domingo, Sobremesa y Rincón.</p>
+          <button type="button" class="boton claro" data-llevar="sala">Llevar este cuarto al armador</button>
+        </div>
+      </section>
+
+      <section class="escena" data-escena="comedor" style="height:220vh" data-fondo="amb-comedor">
+        <div class="rotulo" data-de="comedor" data-hasta="0.6">
+          <h2>El comedor</h2>
+          <p>Merienda, cuatro Charla y Cafecito.</p>
+          <button type="button" class="boton claro" data-llevar="comedor">Llevar este cuarto al armador</button>
+        </div>
+      </section>
+
+      <section class="escena" data-escena="recamara" style="height:240vh" data-fondo="amb-recamara">
+        <div class="rotulo" data-de="recamara" data-desde="0.3">
+          <h2>La recámara</h2>
+          <p>Sueño, dos Vela, dos Luciérnaga y Ratito.</p>
+          <button type="button" class="boton claro" data-llevar="recamara">Llevar este cuarto al armador</button>
+        </div>
+      </section>
+    </div>
+
+    <section class="bloque lino" id="piezas" aria-labelledby="t-piezas">
+      <div class="encabezado"><h2 id="t-piezas">Elige la tuya</h2><p class="entrada">Poco mueble, mucha casa.</p></div>
+      <div class="carril" id="carril" tabindex="0" aria-label="Las 25 piezas, desliza de lado"></div>
+    </section>
+
+    <section class="bloque" id="armador" aria-labelledby="t-armador">
+      <div class="encabezado">
+        <h2 id="t-armador">Arma tu cuarto</h2>
+        <p>A escala, con las medidas exactas del catálogo.</p>
+      </div>
+      <div class="armador">
+        <div class="tablero">
+          <div class="marco-3d">
+            <canvas id="cuarto" aria-label="Tu cuarto en 3D. Arrastra las piezas, o usa la lista y las flechas del teclado."></canvas>
+          </div>
+          <div class="barra">
+            <button type="button" class="boton linea" data-accion="vista">Vista desde arriba</button>
+            <button type="button" class="boton linea" data-accion="girar">Girar 90°</button>
+            <button type="button" class="boton linea" data-accion="duplicar">Duplicar</button>
+            <button type="button" class="boton linea" data-accion="quitar">Quitar</button>
+            <button type="button" class="boton" data-accion="luz" hidden>Encender las lámparas</button>
+          </div>
+          <p class="frase-noche" id="frase-noche" aria-live="polite"></p>
+        </div>
+        <div class="panel">
+          <fieldset>
+            <legend>El cuarto, en metros</legend>
+            <div class="medidas-cuarto">
+              <label>Ancho<input id="cuarto-ancho" inputmode="decimal" autocomplete="off"></label>
+              <label>Largo<input id="cuarto-largo" inputmode="decimal" autocomplete="off"></label>
+              <label>Altura<input id="cuarto-alto" inputmode="decimal" autocomplete="off"></label>
+            </div>
+          </fieldset>
+          <fieldset>
+            <legend>Las piezas</legend>
+            <div class="catalogo-mini" id="catalogo-mini"></div>
+          </fieldset>
+          <fieldset>
+            <legend>En tu cuarto</legend>
+            <ul class="puestas" id="puestas"></ul>
+            <small>Teclado: flechas mueven, R gira, D duplica, Supr quita.</small>
+          </fieldset>
+          <fieldset id="acabados" hidden>
+            <legend>El material</legend>
+            <p class="etiqueta" id="acabados-nombre"></p>
+            <div class="muestras" id="acabados-lista"></div>
+          </fieldset>
+          <fieldset>
+            <legend>¿Cabe?</legend>
+            <ul class="avisos" id="avisos"></ul>
+            <p><small>Es una guía. Mide también puertas, pasillos y elevador.</small></p>
+          </fieldset>
+          <fieldset>
+            <legend>La cuenta</legend>
+            <table class="cuenta-tabla">
+              <tbody id="cuenta-filas"></tbody>
+              <tfoot><tr><td>Total</td><td id="cuenta-total">$0</td></tr></tfoot>
+            </table>
+            <p id="nota-colchon" hidden><small>Sueño es para colchón queen. Colchón y ropa de cama no incluidos.</small></p>
+            <div class="barra">
+              <button type="button" class="boton" data-accion="comprar">Me quedo con todo</button>
+              <button type="button" class="boton linea" data-accion="guardar">Guardar imagen</button>
+              <button type="button" class="boton linea" data-accion="deshacer">Deshacer</button>
+              <button type="button" class="boton linea" data-accion="reiniciar">Empezar de nuevo</button>
+            </div>
+          </fieldset>
+          <p class="solo-lector" id="armador-voz" role="status"></p>
+        </div>
+      </div>
+    </section>
+
+    <div id="cierre" class="oscuro" style="position:relative;background:#2B1A10;color:#efe8db">
+      <div class="pegado">
+        <canvas id="cine-cierre" role="img" aria-label="Las luces de la casa se apagan y la silla Pausa se vuelve el isotipo"></canvas>
+        <div id="marca-final" style="position:absolute;translate:-50% 0;opacity:0;color:#efe8db"></div>
+        <div class="capa" id="rotulo-cierre"></div>
+      </div>
+      <section class="escena" data-escena="cierre" style="height:260vh;margin-top:-100vh" data-fondo="pausa">
+        <div class="rotulo abajo" id="rotulo-final" style="text-align:center;margin:0 auto">
+          <h2>Pasa. Siéntate. Quédate.</h2>
+          <a class="boton claro" href="#tienda">Ver las piezas</a>
+        </div>
+      </section>
+    </div>
+
+    <section class="bloque" id="tienda" aria-labelledby="t-tienda">
+      <div class="encabezado"><h2 id="t-tienda">Tienda</h2><p class="etiqueta" id="cuantas" role="status"></p></div>
+      <form class="filtros" id="filtros">
+        <label>Categoría<select id="f-cat"><option value="">Todas</option></select></label>
+        <label>Material<select id="f-mat"><option value="">Todos</option></select></label>
+        <label>Precio<select id="f-precio">
+          <option value="todos">Todos</option><option value="a">Menos de $5,000</option><option value="b">$5,000 a $9,999</option>
+          <option value="c">$10,000 a $19,999</option><option value="d">$20,000 o más</option></select></label>
+        <label>Orden<select id="f-orden"><option value="">Como el catálogo</option><option value="menor">Precio: menor a mayor</option><option value="mayor">Precio: mayor a menor</option></select></label>
+      </form>
+      <div class="repisa" id="repisa"></div>
+      <p><small>Precios ficticios en pesos mexicanos.</small></p>
+    </section>
+
+    <div class="patron kit" aria-hidden="true"></div>
+
+    <section class="bloque lino" id="carrito" aria-labelledby="t-carrito">
+      <h2 id="t-carrito">Carrito</h2>
+      <div class="caja-doble">
+        <div>
+          <ul class="renglones" id="renglones"></ul>
+          <fieldset class="entregas">
+            <legend class="etiqueta">¿Cómo la recibes?</legend>
+            <label><input type="radio" name="entrega" value="envio"><span id="e-envio"></span></label>
+            <label><input type="radio" name="entrega" value="recoger"><span id="e-recoger"></span></label>
+          </fieldset>
+          <div class="resumen" id="resumen" role="status"></div>
+          <form class="pago" id="pago" autocomplete="off">
+            <p class="aviso-simulado">El pago es una simulación. No escribas datos reales: nada se cobra, se envía ni se guarda.</p>
+            <label>Nombre inventado<input type="text" autocomplete="off" required></label>
+            <label>Número de tarjeta inventado<input type="text" inputmode="numeric" autocomplete="off" maxlength="19" required placeholder="0000 0000 0000 0000"></label>
+            <div class="dos">
+              <label>Vence<input type="text" autocomplete="off" maxlength="5" required placeholder="MM/AA"></label>
+              <label>Código<input type="text" inputmode="numeric" autocomplete="off" maxlength="4" required placeholder="000"></label>
+            </div>
+            <button type="submit" class="boton" id="pagar">Simular pago</button>
+          </form>
+          <div id="confirmacion" class="aviso-simulado entrega-anim" hidden tabindex="-1" role="status"></div>
+          <div id="entrega-anim" hidden><div class="escena-svg"></div><button type="button" class="boton linea" id="repetir">Ver la entrega otra vez</button></div>
+        </div>
+        <div>
+          <h3>Tienda física <span class="ficticia">Dirección ficticia</span></h3>
+          <address class="direccion" id="direccion"></address>
+          <div id="fachada"></div>
+          <div id="mapa"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div class="patron sillas" aria-hidden="true"></div>
+  <footer class="oscuro">
+    <div class="pie-lema">
+      <p>Muebles para quedarse.</p>
+      <a class="boton claro" href="#armador">Arma tu cuarto</a>
+    </div>
+    <div class="pie-nichos">
+      <nav aria-labelledby="pie-recorre">
+        <h2 id="pie-recorre">Recorre</h2>
+        <a href="#piezas">Piezas</a><a href="#la-casa">La casa</a><a href="#armador">Arma tu cuarto</a>
+      </nav>
+      <nav aria-labelledby="pie-compra">
+        <h2 id="pie-compra">Compra</h2>
+        <a href="#tienda">Tienda</a><a href="#carrito">Carrito</a>
+        <p data-entregas></p>
+      </nav>
+      <div>
+        <h2>Tienda física</h2>
+        <address class="direccion" data-direccion></address>
+        <p><span class="ficticia">Dirección ficticia</span></p>
+      </div>
+    </div>
+    <div class="pie-firma" data-logo></div>
+    <div class="pie-final">
+      <p>Marca ficticia. Sitio de demostración por Brilla Studio.</p>
+      <a href="#inicio">Volver arriba</a>
+    </div>
+  </footer>
+
+  <dialog class="ficha" id="ficha" aria-labelledby="ficha-titulo"></dialog>
+  <noscript><p class="bloque">Este sitio necesita JavaScript.</p></noscript>
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>
