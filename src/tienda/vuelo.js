@@ -1,7 +1,7 @@
 // La pieza cruza un anillo y se queda en el carrito. Entra despacio, sin rebotes.
-import gsap from 'gsap';
 
-export function volar(origen, ids) {
+export async function volar(origen, ids) {
+  const { default: gsap } = await import('gsap');
   const meta = document.querySelector('header.menu a[href="#carrito"]');
   if (!meta || !origen) return;
   const a = origen.getBoundingClientRect(), b = meta.getBoundingClientRect();

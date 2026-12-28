@@ -1,5 +1,4 @@
 // Carrito, entrega, dirección y pago simulado. Funciona sin 3D.
-import gsap from 'gsap';
 import { COLORES, pieza, dinero, ENVIO, RECOGER, DIRECCION } from '../data/tienda.js';
 import { carrito, alCambiar, cantidad, cambiarColor, elegirEntrega, vaciar, totales } from './estado.js';
 import { mapa, fachada, escenaEntrega } from './dibujos.js';
@@ -27,12 +26,13 @@ function pintar() {
 }
 
 let animacion;
-function animar(envio) {
+async function animar(envio) {
   const caja = $('#entrega-anim');
   caja.hidden = false;
   caja.querySelector('.escena-svg').innerHTML = envio ? escenaEntrega() : fachada();
   if (!envio) return;
   const s = (q) => caja.querySelector(q);
+  const { default: gsap } = await import('gsap');
   animacion?.kill();
   if (quieto()) {
     gsap.set(s('.paquete'), { attr: { transform: 'translate(440 154)' } });

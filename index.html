@@ -24,21 +24,26 @@
   <main>
     <div id="pelicula">
       <div class="pegado">
+        <picture>
+          <source media="(max-aspect-ratio: 17/20)" srcset="/img/portada-v.webp" width="868" height="1400">
+          <img id="portada-img" src="/img/portada-h.webp" alt="" width="1980" height="900" fetchpriority="high">
+        </picture>
         <canvas id="cine" role="img" aria-label="Recorrido en 3D por los muebles de Quedo"></canvas>
         <div id="velo"></div>
         <div id="portada-logo" data-logo-arma></div>
-        <div class="capa" id="rotulos"></div>
+        <div class="capa" id="rotulos">
+          <div class="rotulo visible" data-de="repisa">
+            <h1>Muebles para quedarse</h1>
+          </div>
+          <div class="rotulo abajo visible" data-de="repisa">
+            <a class="boton claro" href="#armador">Arma tu cuarto</a>
+          </div>
+        </div>
         <div class="capa" id="puntos"></div>
         <div class="ficha-casa" id="ficha-casa" hidden aria-live="polite"></div>
       </div>
 
       <section class="escena" data-escena="repisa" id="inicio" style="height:240vh" data-fondo="amb-repisa">
-        <div class="rotulo" data-de="repisa">
-          <h1>Muebles para quedarse</h1>
-        </div>
-        <div class="rotulo abajo" data-de="repisa">
-          <a class="boton claro" href="#armador">Arma tu cuarto</a>
-        </div>
       </section>
 
       <section class="escena" data-escena="pausa" style="height:320vh" data-fondo="pausa">
@@ -86,12 +91,12 @@
       </section>
     </div>
 
-    <section class="bloque lino" id="piezas" aria-labelledby="t-piezas">
+    <section class="diferido bloque lino" id="piezas" aria-labelledby="t-piezas">
       <div class="encabezado"><h2 id="t-piezas">Elige la tuya</h2><p class="entrada">Poco mueble, mucha casa.</p></div>
       <div class="carril" id="carril" tabindex="0" aria-label="Las 25 piezas, desliza de lado"></div>
     </section>
 
-    <section class="bloque" id="armador" aria-labelledby="t-armador">
+    <section class="diferido bloque" id="armador" aria-labelledby="t-armador">
       <div class="encabezado">
         <h2 id="t-armador">Arma tu cuarto</h2>
         <p>A escala, con las medidas exactas del catálogo.</p>
@@ -171,7 +176,7 @@
       </section>
     </div>
 
-    <section class="bloque" id="tienda" aria-labelledby="t-tienda">
+    <section class="diferido bloque" id="tienda" aria-labelledby="t-tienda">
       <div class="encabezado"><h2 id="t-tienda">Tienda</h2><p class="etiqueta" id="cuantas" role="status"></p></div>
       <form class="filtros" id="filtros">
         <label>Categoría<select id="f-cat"><option value="">Todas</option></select></label>
@@ -187,7 +192,7 @@
 
     <div class="patron kit" aria-hidden="true"></div>
 
-    <section class="bloque lino" id="carrito" aria-labelledby="t-carrito">
+    <section class="diferido bloque lino" id="carrito" aria-labelledby="t-carrito">
       <h2 id="t-carrito">Carrito</h2>
       <div class="caja-doble">
         <div>
@@ -222,7 +227,7 @@
   </main>
 
   <div class="patron sillas" aria-hidden="true"></div>
-  <footer class="oscuro">
+  <footer class="oscuro diferido">
     <div class="pie-lema">
       <p>Muebles para quedarse.</p>
       <a class="boton claro" href="#armador">Arma tu cuarto</a>

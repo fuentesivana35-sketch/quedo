@@ -257,7 +257,7 @@ export async function crearPelicula({ contenedor, canvas, velo, alElegir, capaPu
   }
 
   const dibujar = {
-    repisa(p, t) {
+    repisa(p) {
       const R = repisa;
       const fov = (34 * Math.PI) / 180;
       camara.fov = 34; camara.updateProjectionMatrix();
@@ -271,7 +271,8 @@ export async function crearPelicula({ contenedor, canvas, velo, alElegir, capaPu
       hemi.intensity = 0.42; escena.environmentIntensity = 0.45;
       solEn(-30, 0, -2, 4.5, 4, 1.1);
       foco(0, -30, R.alto + 0.5, 1.4, 2.5, 8);
-      return { brillo: Math.min(suave(1.6, 2.8, performance.now() / 1000), suave(0, 0.5, t)), fondo: '#160c06' };
+      // Sin fundido desde negro: el lienzo releva a la imagen de portada, que ya es este cuadro.
+      return { brillo: 1, fondo: '#160c06' };
     },
 
     pausa(p) {
@@ -358,7 +359,7 @@ export async function crearPelicula({ contenedor, canvas, velo, alElegir, capaPu
       const [de, a, b] = [el.dataset.de, +el.dataset.desde || 0, +el.dataset.hasta || 1.01];
       el.classList.toggle('visible', de === nombre && p >= a && p < b);
     }
-    if (portadaLogo) portadaLogo.style.opacity = nombre === 'repisa' && p < 0.02 && performance.now() < 2100 ? 1 : 0;
+    if (portadaLogo) portadaLogo.style.opacity = nombre === 'repisa' && p < 0.02 && performance.now() < 1100 ? 1 : 0;
 
     render.render(escena, camara);
     const cuarto = cuartoDe[nombre];

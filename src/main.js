@@ -1,7 +1,4 @@
 import './estilos/sistema.css';
-import gsap from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import Lenis from 'lenis';
 import 'lenis/dist/lenis.css';
 import { logo, isotipo } from './marca/logo.js';
 import { pieza, dinero, medidas, DIRECCION, ENVIO, RECOGER } from './data/tienda.js';
@@ -13,10 +10,11 @@ import { iniciarArmador, montarEscena, cargarCuarto, depurar } from './tres/arma
 
 const $ = (s) => document.querySelector(s);
 const quieto = matchMedia('(prefers-reduced-motion: reduce)').matches;
-const webgl = !new URLSearchParams(location.search).has('sin3d') && !!document.createElement('canvas').getContext('webgl2');
+// Probar WebGL despierta la tarjeta gráfica: se hace hasta que haga falta.
+const hayWebGL = () => !new URLSearchParams(location.search).has('sin3d') && !!document.createElement('canvas').getContext('webgl2');
 
-// El logotipo de la portada se retira a los 2 s, esté o no listo el 3D.
-setTimeout(() => ($('#portada-logo').style.opacity = 0), 2100);
+// El logotipo de la portada se retira al armarse, esté o no listo el 3D.
+setTimeout(() => ($('#portada-logo').style.opacity = 0), 1100);
 document.querySelectorAll('[data-logo]').forEach((el) => (el.innerHTML = logo()));
 $('[data-logo-arma]').innerHTML = logo(quieto ? '' : 'arma');
 $('#marca-final').innerHTML = isotipo();
@@ -32,14 +30,22 @@ new IntersectionObserver(([x], o) => {
 }, { threshold: 0.4 }).observe($('.pie-firma'));
 if (!quieto) $('.pie-firma').classList.add('espera');
 
-// Primero lo que no depende del 3D.
-iniciarTienda();
-iniciarCarrito();
-iniciarArmador();
+// La tienda, el carrito y el armador quedan bajo la portada: se llenan después del primer pintado.
+// Cada parte va en su propio turno para no trabar el teléfono.
+const porLlenar = [iniciarTienda, iniciarCarrito, iniciarArmador];
+function iniciarContenido() { while (porLlenar.length) porLlenar.shift()(); }
+function llenarDeAPoco() {
+  porLlenar.shift()?.();
+  if (porLlenar.length) setTimeout(llenarDeAPoco, 60);
+}
 
-gsap.registerPlugin(ScrollTrigger);
-let lenis = null;
-if (!quieto) {
+// El movimiento (gsap y Lenis) se descarga junto con el 3D.
+let lenis = null, ScrollTrigger = null;
+async function prepararMovimiento() {
+  const [{ default: gsap }, st, { default: Lenis }] = await Promise.all([import('gsap'), import('gsap/ScrollTrigger'), import('lenis')]);
+  ScrollTrigger = st.ScrollTrigger;
+  gsap.registerPlugin(ScrollTrigger);
+  if (quieto) return;
   lenis = new Lenis({ lerp: 0.1 });
   lenis.on('scroll', ScrollTrigger.update);
   gsap.ticker.add((t) => lenis.raf(t * 1000));
@@ -55,7 +61,7 @@ function irA(id) {
   const y = destino.getBoundingClientRect().top + scrollY - margen + extra;
   if (lenis) lenis.scrollTo(y, { immediate: true, force: true });
   else scrollTo(0, y);
-  ScrollTrigger.update();
+  ScrollTrigger?.update();
 }
 document.addEventListener('click', (e) => {
   const a = e.target.closest('a[href^="#"]');
@@ -88,6 +94,7 @@ function fichaCasa(id) {
 
 // Sin 3D o con movimiento reducido: imágenes fijas y fundidos de luz.
 function versionFija(contenedor) {
+  if (contenedor.id === 'pelicula') $('#inicio').append(...document.querySelectorAll('#rotulos [data-de=repisa]'));
   contenedor.classList.add('fija');
   contenedor.style.background = '#160c06';
   const ver = new IntersectionObserver((es) => es.forEach((x) => x.isIntersecting && x.target.classList.add('a-la-vista')), { threshold: 0.15 });
@@ -99,19 +106,20 @@ function versionFija(contenedor) {
 }
 
 async function montar() {
+  iniciarContenido();
+  const webgl = hayWebGL();
   if (!webgl) {
+    await prepararMovimiento();
     versionFija($('#pelicula'));
     versionFija($('#cierre'));
     $('.marco-3d').innerHTML = '<p style="color:#efe8db;padding:24px">Tu equipo no puede mostrar 3D. Las medidas, los choques y la cuenta funcionan igual.</p>';
     return;
   }
-  if (quieto) { versionFija($('#pelicula')); versionFija($('#cierre')); }
+  if (quieto) { versionFija($('#pelicula')); versionFija($('#cierre')); await prepararMovimiento(); }
   else {
+    await prepararMovimiento();
     const { crearPelicula, crearCierre } = await import('./tres/pelicula.js');
-    $('#rotulos').append(...$('#pelicula').querySelectorAll('.rotulo'));
-    document.querySelector('#pelicula .escena').style.marginTop = '-100svh';
-    // Titular y botón visibles desde el primer momento.
-    document.querySelectorAll('#rotulos [data-de=repisa]').forEach((el) => el.classList.add('visible'));
+    $('#rotulos').append(...$('#pelicula').querySelectorAll('.escena .rotulo'));
     window.__peli = await crearPelicula({ contenedor: $('#pelicula'), canvas: $('#cine'), velo: $('#velo'), capaPuntos: $('#puntos'), alElegir: fichaCasa, portadaLogo: $('#portada-logo') });
     // El cierre se prepara cuando se acerca.
     $('#rotulo-cierre').append($('#rotulo-final'));
@@ -131,12 +139,28 @@ async function montar() {
   }, { rootMargin: '100% 0px' }).observe($('#armador'));
 }
 
-montar().then(() => {
-  if (location.hash) requestAnimationFrame(() => irA(location.hash.slice(1)));
-  document.documentElement.dataset.listo = '1';
-}).catch((e) => {
-  console.error(e);
-  versionFija($('#pelicula'));
-  versionFija($('#cierre'));
-});
+// El 3D pesa: se prepara con la primera señal de la persona. Mientras tanto se ve su primer cuadro como imagen.
+const SENALES = ['pointerdown', 'pointermove', 'touchstart', 'wheel', 'keydown', 'scroll', 'click', 'focusin'];
+let activado = false;
+function activar() {
+  if (activado) return;
+  activado = true;
+  SENALES.forEach((s) => removeEventListener(s, activar, true));
+  // Con todo maquetado, las posiciones de los enlaces y del recorrido son exactas.
+  document.documentElement.classList.add('activo');
+  iniciarContenido();
+  montar().then(() => {
+    if (location.hash) requestAnimationFrame(() => irA(location.hash.slice(1)));
+    document.documentElement.dataset.listo = '1';
+  }).catch((e) => {
+    console.error(e);
+    versionFija($('#pelicula'));
+    versionFija($('#cierre'));
+  });
+}
+SENALES.forEach((s) => addEventListener(s, activar, { capture: true, passive: true }));
+// Sin 3D pedido, con movimiento reducido o con un ancla no hay nada que esperar.
+// (Si el navegador recupera la posición a media página, eso ya llega como "scroll".)
+if (quieto || location.hash || location.search.includes('sin3d')) activar();
+else addEventListener('load', () => setTimeout(llenarDeAPoco, 200), { once: true });
 window.__armador = depurar;

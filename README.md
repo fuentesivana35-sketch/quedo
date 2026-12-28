@@ -15,3 +15,8 @@
 - Cuartos de la casa: `src/data/cuartos.js`
 - Colores, tipografía y movimiento: `src/estilos/sistema.css`
 - Forma de cada mueble: `src/tres/muebles.js`
+
+## Rendimiento (no romper)
+- El 3D, gsap y Lenis cargan hasta el primer toque, movimiento o desplazamiento; antes se ve `public/img/portada-*.webp`.
+- Si cambia la repisa de la portada, regenerar esas imágenes: `pruebas/capturar-portada.mjs`.
+- No leer medidas de la página ni crear contextos WebGL al cargar.
